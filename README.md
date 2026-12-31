@@ -1,0 +1,131 @@
+<div align="center">
+
+<sub>✦　デスクトップライブ　 ·　DESKTOP LIVE　✦</sub>
+
+# MIKU STAGE
+
+**把一首歌的时间，留给桌面上的初音。**
+
+一只会听歌换装的 Windows 桌宠，和一座可以拖进桌面的互动舞台。
+
+![Version](https://img.shields.io/badge/STAGE-4.9.20-39C5BB?style=flat-square&labelColor=203143)
+![Windows](https://img.shields.io/badge/WINDOWS-x64-86C6FF?style=flat-square&labelColor=203143)
+![C Sharp](https://img.shields.io/badge/C%23-WinForms-C6ADFF?style=flat-square&labelColor=203143)
+![Source only](https://img.shields.io/badge/SOURCE-ONLY-FFA3C4?style=flat-square&labelColor=203143)
+
+[演出曲目](#演出曲目)　 ·　 [桌面互动](#桌面互动)　 ·　 [源码自检](#源码自检)　 ·　 [开发导航](#开发导航)
+
+</div>
+
+> [!IMPORTANT]
+> **这是非官方同人项目的源码仓库。** 你可以直接编译并测试识别逻辑和演出时间轴。完整桌宠需要单独准备兼容的角色、舞台和音频资源。仓库不分发安装包、原曲、歌词或录屏。
+
+## 演出曲目
+
+| # | 曲目 | 舞台上的变化 |
+|:--:|:--|:--|
+| 01 | **Miku** · Anamanaguchi | 一道青色光带扫过，换上亮青造型，随后跟着节拍律动。 |
+| 02 | **恭喜发财** · J-Dillon | 切换到冰封唐装，可开启除夕倒计时。 |
+| 03 | **脑蚀** · ブレインロット | 在经典 3.1 编排与扩展舞段之间切换，快速动作带有残影。 |
+| 04 | **视监** · モニタリング | 从夜景切到监视器墙。拖动初音，大眼睛反向移动并盯着她，小眼睛追随鼠标。 |
+| 05 | **T氏の話を信じるな** | 初音与重音轮流登场。2 分 43 秒，15 个章节，102 个镜头提示点。 |
+| 06 | **雑踏、僕らの街** | 切入雨夜短场景，支持独立预览。 |
+
+<details>
+<summary><strong>幕后 · 《视监》如何防止主歌误切到爱心眼？</strong></summary>
+
+相似乐句可能同时匹配歌曲的好几个位置。播放器给出的连续有效进度优先，只有缺少进度时，程序才通过连续音频指纹来定位。前景与背景还共享同一组爱心眼时间窗。
+
+| 演出时间 | 场景 |
+|:--|:--|
+| 01:29.20 | 夜景与普通眼 |
+| 01:37.30 | 跪坐托腮 |
+| 01:39.49 至 01:53.86 | 第一段爱心眼 |
+| 02:26.47 至 02:39.27 | 红色爱心眼 |
+| 02:48.32 至 02:49.20 | 尾声短切 |
+
+可从 [场景判定](src/Monitoring/Reference.cs) 和 [时间边界测试](src/Tests/SourceCheck.cs) 查看实现。手动选择的独立爱心眼模式不受整曲时间窗限制。
+
+</details>
+
+## 桌面互动
+
+完整资源版默认使用悬浮小舞台。右键打开 **演出显示模式**，还可以切换到仅角色、全屏影院或桌面壁纸层。
+
+| 操作 | 效果 |
+|:--|:--|
+| 鼠标拖动 | 移动角色，或在《视监》里调整初音与猫眼的位置。 |
+| <kbd>T</kbd> → 输入指令 → <kbd>Enter</kbd> | 桌宠获得焦点后，试试 `音乐变装`、`T氏`、`雨夜`、`婚纱` 或 `恢复图标`。 |
+| <kbd>Esc</kbd> | 取消输入，或退出当前演出。 |
+| 右键 → 自动识别歌曲 | 开关播放器联动。单独的变装和双人演出开关位于各自子菜单。 |
+
+### 网易云音乐联动
+
+正常播放音乐即可。右键菜单会显示识别状态。网易云缩到托盘后，窗口可能仍保留上一首歌名，所以桌宠还会检查网易云进程自己的音频输出。
+
+- **刚切歌**　连续两次检测到网易云出声后，程序才采用后台窗口的曲名。播放器暂停时，其他应用的声音不能单独激活这个标题。
+- **从中途播放**　如果播放器没有提供时间轴，《T氏》会先从开场演出，再尝试用已知片段校准。只有局部指纹的曲目无法保证从任意位置精确同步。
+- **没有触发**　检查自动识别与对应演出的开关。多个播放器同时播放、歌手信息有冲突或标题带有未支持的混音后缀时，程序可能会暂缓联动。
+
+## 源码自检
+
+在 **Windows x64** 上准备 Windows PowerShell、.NET Framework 4.x 的 64 位 C# 编译器，以及带有 `Windows.winmd` 的 Windows SDK。项目在 SDK `10.0.26100.0` 上验证过。
+
+```powershell
+git clone https://github.com/jiangduojiangduo-cloud/MIKU-Stage.git
+Set-Location MIKU-Stage
+.\build.ps1
+```
+
+默认命令会编译全部 C# 源码，运行三个离线检查。无需启动网易云、播放音乐或提供私有资源。
+
+```text
+PASS  CloudMusic state transitions
+PASS  Monitoring scene boundaries
+PASS  Duet timeline: 102 cues / 15 chapters
+```
+
+<details>
+<summary><strong>使用本地资源构建桌宠</strong></summary>
+
+准备好有权使用的兼容资源后，将它们放进仓库外的同一个文件夹。文件名、格式和内部索引都要与读取器匹配。普通音视频文件改名后无法直接使用。
+
+| 类型 | 文件 |
+|:--|:--|
+| 应用与动效 | `miku.ico` · `anim_hd_q.bin` · `timing.bin` · `dance.bin` |
+| 角色与舞台 | `mon.bin` · `focus.bin` · `costumes.bin` · `duo.bin` |
+| 声音 | `song.pcm` · `mon_true.pcm` · `sfx_v49.bin` |
+| 音频指纹 | `track.fp` · `mon_true.fp` · `teal.fp` · `ice.fp` · `duet.fp` · `rain.fp` |
+
+```powershell
+.\build.ps1 -AssetRoot '..\MIKU-Assets' -Test
+.\out\MIKU-Stage-4.9.20.exe
+```
+
+`-Test` 会执行包含画面渲染的完整回归检查，其中部分断言针对 4.9.20 的原始资源尺寸。自定义资源需要相应调整测试。若 SDK 安装在自定义位置，用 `-WindowsMetadata` 传入 `Windows.winmd` 的完整路径。
+
+</details>
+
+## 开发导航
+
+| 想改什么 | 从这里开始 |
+|:--|:--|
+| 歌名匹配、网易云窗口与音频指纹 | [Recognition.cs](src/Audio/Recognition.cs) · [Cloud.cs](src/Audio/Cloud.cs) · [Song.cs](src/Audio/Song.cs) |
+| 自动触发、切歌与恢复桌宠 | [Stage.cs](src/App/Stage.cs) · [Pet.cs](src/App/Pet.cs) |
+| 《视监》的视线、拖动与布景 | [Gaze.cs](src/Monitoring/Gaze.cs) · [Drag.cs](src/Monitoring/Drag.cs) · [Scenery.cs](src/Monitoring/Scenery.cs) |
+| 《T氏》的镜头与播放器同步 | [Score.cs](src/Duet/Score.cs) · [Direction.cs](src/Duet/Direction.cs) · [Playback.cs](src/Duet/Playback.cs) |
+| 《脑蚀》的发梢、轮廓与残影 | [HairLayer.cs](src/BrainRot/HairLayer.cs) · [Clear.cs](src/BrainRot/Clear.cs) · [Echo.cs](src/BrainRot/Echo.cs) |
+| 变装与桌面集成 | [Dress.cs](src/Costumes/Dress.cs) · [Desktop](src/Desktop) |
+| 测试与资源清单 | [Tests](src/Tests) · [build.ps1](build.ps1) |
+
+### 本地数据与桌面权限
+
+自动识别在本机处理系统播放输出、媒体会话和播放器窗口标题。它使用 WASAPI 回环采集，不使用麦克风。《视监》的隧道转场会临时截取舞台区域画面，在内存中绘制后释放。桌面图标编舞默认关闭，启用后会临时移动真实图标，可通过菜单恢复。
+
+---
+
+<div align="center">
+
+<sub>MIKU STAGE　 /　 非官方同人项目　 ·　 角色、音乐及原作素材的相关权利归各自权利人所有。</sub>
+
+</div>
