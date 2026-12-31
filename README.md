@@ -13,12 +13,33 @@
 ![C Sharp](https://img.shields.io/badge/C%23-WinForms-C6ADFF?style=flat-square&labelColor=203143)
 ![Source only](https://img.shields.io/badge/SOURCE-ONLY-FFA3C4?style=flat-square&labelColor=203143)
 
-[演出曲目](#演出曲目)　 ·　 [桌面互动](#桌面互动)　 ·　 [源码自检](#源码自检)　 ·　 [开发导航](#开发导航)
+[安装与启动](#安装与启动)　 ·　 [演出曲目](#演出曲目)　 ·　 [桌面互动](#桌面互动)　 ·　 [源码自检](#源码自检)　 ·　 [开发导航](#开发导航)
 
 </div>
 
 > [!IMPORTANT]
 > **这是非官方同人项目的源码仓库。** 你可以直接编译并测试识别逻辑和演出时间轴。完整桌宠需要单独准备兼容的角色、舞台和音频资源。仓库不分发安装包、原曲、歌词或录屏。
+
+## 安装与启动
+
+| 你手里的文件 | 下一步 |
+|:--|:--|
+| `MIKU-Stage-4.9.20.exe` | [直接运行桌宠](#直接运行桌宠)，无需安装开发工具。 |
+| GitHub 源码 ZIP 或克隆的仓库 | [运行源码自检](#源码自检)。仅凭公开文件无法生成完整桌宠。 |
+| 源码和 17 个兼容资源文件 | [从源码构建桌宠](#从源码构建桌宠)。 |
+
+### 直接运行桌宠
+
+适用于 **Windows 10 / 11 x64**。完整版是单文件程序，需要系统具备 .NET Framework 4.x 运行环境。
+
+1. **放好程序**　如果拿到的是包含 EXE 的压缩包，先解压。把 `MIKU-Stage-4.9.20.exe` 放到固定文件夹，例如 `文档\MIKU-Stage`。
+2. **启动**　双击 EXE。桌面出现初音，任务栏通知区域出现 MIKU 图标，即可使用。想从桌面启动，可以为 EXE 创建快捷方式。
+3. **验证换装**　右键初音或托盘图标，选择 **音乐变装 · Miku / 恭喜发财 → Miku · 亮青色歌姬**。看到换装后，选择 **恢复原造型**。这一步无需打开播放器。
+4. **开启联动**　确认 **自动识别歌曲 · 演出与变装** 和变装子菜单里的 **跟随音乐自动变装** 已勾选，再用网易云音乐播放 Anamanaguchi 的《Miku》。[查看联动说明](#网易云音乐联动)
+
+**只看到托盘图标？** 右键它，选择 **移回主屏幕**。如果图标被折叠，先点任务栏通知区域的上箭头。
+
+**更新或移除**　右键选择 **退出 MIKU**，再替换或删除 EXE 和自己创建的快捷方式。如果开启了图标编舞，可先点击 **立即还原桌面图标位置**。
 
 ## 演出曲目
 
@@ -69,7 +90,11 @@
 
 ## 源码自检
 
-在 **Windows x64** 上准备 Windows PowerShell、.NET Framework 4.x 的 64 位 C# 编译器，以及带有 `Windows.winmd` 的 Windows SDK。项目在 SDK `10.0.26100.0` 上验证过。
+在 **Windows x64** 上准备 Windows PowerShell、.NET Framework 4.x 的 64 位 C# 编译器，以及带有 `Windows.winmd` 的 Windows SDK。项目在 SDK `10.0.26100.0` 上验证过。下面两种源码获取方式任选一种。
+
+**使用 ZIP**　[下载源码 ZIP](https://github.com/jiangduojiangduo-cloud/MIKU-Stage/archive/refs/heads/main.zip)，解压后在包含 `build.ps1` 的文件夹中打开 PowerShell，执行 `.\build.ps1`。
+
+**使用 Git**　在 PowerShell 中依次执行以下命令。
 
 ```powershell
 git clone https://github.com/jiangduojiangduo-cloud/MIKU-Stage.git
@@ -85,10 +110,9 @@ PASS  Monitoring scene boundaries
 PASS  Duet timeline: 102 cues / 15 chapters
 ```
 
-<details>
-<summary><strong>使用本地资源构建桌宠</strong></summary>
+## 从源码构建桌宠
 
-准备好有权使用的兼容资源后，将它们放进仓库外的同一个文件夹。文件名、格式和内部索引都要与读取器匹配。普通音视频文件改名后无法直接使用。
+先按[源码自检](#源码自检)准备开发环境。在源码文件夹旁新建 `MIKU-Assets` 文件夹，将有权使用的 17 个兼容资源直接放在里面。文件名、格式和内部索引都要与读取器匹配。普通音视频文件改名后无法直接使用。
 
 | 类型 | 文件 |
 |:--|:--|
@@ -97,14 +121,19 @@ PASS  Duet timeline: 102 cues / 15 chapters
 | 声音 | `song.pcm` · `mon_true.pcm` · `sfx_v49.bin` |
 | 音频指纹 | `track.fp` · `mon_true.fp` · `teal.fp` · `ice.fp` · `duet.fp` · `rain.fp` |
 
+在 `build.ps1` 所在目录执行第一行，等构建和测试成功后，再执行第二行启动桌宠。
+
 ```powershell
 .\build.ps1 -AssetRoot '..\MIKU-Assets' -Test
 .\out\MIKU-Stage-4.9.20.exe
 ```
 
-`-Test` 会执行包含画面渲染的完整回归检查，其中部分断言针对 4.9.20 的原始资源尺寸。自定义资源需要相应调整测试。若 SDK 安装在自定义位置，用 `-WindowsMetadata` 传入 `Windows.winmd` 的完整路径。
-
-</details>
+| 遇到的情况 | 处理方法 |
+|:--|:--|
+| `out` 里只有 `SourceCheck.exe` | 这是离线测试程序。准备好资源后，使用带 `-AssetRoot` 的命令构建桌宠。 |
+| 提示 `Missing local resources` | 对照错误列出的文件名，检查资源是否齐全、是否多套了一层文件夹。 |
+| 找不到 `Windows.winmd` | 检查 Windows SDK 安装位置。若使用自定义目录，可通过 `-WindowsMetadata` 指定该文件的完整路径。 |
+| 构建完成但自检失败 | 查看 `out\test.log` 和 `out\test-errors.log`。`-Test` 中部分检查依赖 4.9.20 原始资源尺寸，使用自定义资源时需相应调整。 |
 
 ## 开发导航
 
