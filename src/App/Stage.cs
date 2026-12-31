@@ -81,12 +81,14 @@ partial class Pet {
 
  void WithMusic(int position) {
   BeginShow(false, position);
+  if (PlayerOnly) return;
   try { sample = new Track("pcm", position, Track.Duration); start = now - position; }
   catch (Exception err) { EndShow(true); MessageBox.Show(err.Message, "MIKU"); }
  }
 
  void WithMonitoringMusic(int position) {
   BeginMonitoringShow(false, position);
+  if (PlayerOnly) return;
   try { sample = new Track("mon_pcm", position, Track.MonitoringDuration); start = now - position; }
   catch (Exception err) { EndShow(true); MessageBox.Show(err.Message, "MIKU"); }
  }
@@ -101,6 +103,7 @@ partial class Pet {
   menu.Items.Insert(0, cmdItem);
 
   ToolStripMenuItem playMon = new ToolStripMenuItem("视监完整全曲演出 · 小窗舞台 10 幕（带原曲）");
+  playMon.Available = !PlayerOnly;
   playMon.Font = new Font(menu.Font, FontStyle.Bold);
   playMon.Click += delegate { WithMonitoringMusic(0); };
   menu.Items.Insert(1, playMon);
@@ -120,6 +123,7 @@ partial class Pet {
   menu.Items.Insert(5, hudItem);
 
   ToolStripMenuItem monJump = new ToolStripMenuItem("视监 · 逐拍精校选段（132 BPM 原曲同步）");
+  if (PlayerOnly) monJump.Text = "视监 · 分段预览（仅动画）";
   monJump.DropDownItems.Add("00:00  敲门与睁眼", null, delegate { WithMonitoringMusic(0); });
   monJump.DropDownItems.Add("00:22  左键拖动初音", null, delegate { WithMonitoringMusic(22000); });
   monJump.DropDownItems.Add("00:41  监控墙与猫眼", null, delegate { WithMonitoringMusic(41267); });
@@ -144,6 +148,7 @@ partial class Pet {
   menu.Items.Insert(8, new ToolStripSeparator());
 
   ToolStripMenuItem play = new ToolStripMenuItem("脑蚀整曲演出 · 播放音乐");
+  play.Available = !PlayerOnly;
   play.Click += delegate { WithMusic(0); };
   menu.Items.Insert(9, play);
   menu.Items.Insert(10, new ToolStripMenuItem("脑蚀整曲演出 · 仅动画", null, delegate { BeginShow(false, 0); }));
@@ -190,13 +195,13 @@ partial class Pet {
   menu.Items.Add(backdropToggle);
   var panelItem=new ToolStripMenuItem("视监 · 显示右侧同步小窗"){CheckOnClick=true,Checked=true};
   panelItem.Click+=delegate{monStage.ShowPanel=panelItem.Checked;last=-1;Render();};
-  menu.Items.Add(panelItem);
+  if (!PlayerOnly) menu.Items.Add(panelItem);
   var home=new ToolStripMenuItem("视监 · 初音和猫眼回中",null,delegate { ResetPlacement(); Render(); });
   menu.Items.Add(home);
   menu.Opening+=delegate { home.Enabled=ManualClip(clip) && (clip!=36 || monStage.BeforeFinale(shownMs)); };
 
   muteSfxItem.Click += delegate { soundFx.Muted = muteSfxItem.Checked; if (soundFx.Muted) soundFx.StopAll(); };
-  menu.Items.Add(muteSfxItem);
+  if (!PlayerOnly) menu.Items.Add(muteSfxItem);
 
   iconChoreo.Click += delegate {
    desktopIcons.Enabled = !desktopIcons.Enabled;

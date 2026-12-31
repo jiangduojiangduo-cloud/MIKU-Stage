@@ -3,6 +3,7 @@
 param(
     [string]$AssetRoot,
     [string]$WindowsMetadata,
+    [switch]$PlayerOnly,
     [switch]$Test
 )
 
@@ -26,10 +27,12 @@ $out = Join-Path $PSScriptRoot 'out'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 $flags = @('/nologo', '/unsafe', '/optimize+', '/platform:x64',
     "/r:$WindowsMetadata", '/r:System.Runtime.dll', '/r:System.Runtime.WindowsRuntime.dll')
+$flags += '/resource:' + (Join-Path $PSScriptRoot 'LICENSE') + ',LICENSE'
 $files = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Recurse -File -Filter '*.cs' |
     Sort-Object FullName | ForEach-Object { $_.FullName })
 
 if (!$AssetRoot) {
+    if ($PlayerOnly) { throw 'Pass -AssetRoot with -PlayerOnly.' }
     # Compile the complete source tree but only run headless, asset-free checks.
     $check = Join-Path $out 'SourceCheck.exe'
     & $compiler @flags /target:exe /main:SourceCheck "/out:$check" @files
@@ -38,6 +41,7 @@ if (!$AssetRoot) {
     if ($LASTEXITCODE) { throw 'Source checks failed.' }
     return
 }
+$filename = 'MIKU-Stage-4.9.20.exe'
 
 $resources = [ordered]@{
     'song.pcm' = 'pcm'
@@ -57,6 +61,11 @@ $resources = [ordered]@{
     'rain.fp' = 'rain_fp'
     'focus.bin' = 'focus'
 }
+if ($PlayerOnly) {
+    $filename = 'MIKU-Stage-4.9.20-win-x64.exe'
+    $flags += '/define:PLAYER_ONLY'
+    foreach ($file in @('song.pcm','mon_true.pcm','sfx_v49.bin')) { $resources.Remove($file) }
+}
 $AssetRoot = (Resolve-Path -LiteralPath $AssetRoot).Path
 $missing = @((@('miku.ico') + @($resources.Keys)) | Where-Object {
     !(Test-Path -LiteralPath (Join-Path $AssetRoot $_) -PathType Leaf)
@@ -64,9 +73,40 @@ $missing = @((@('miku.ico') + @($resources.Keys)) | Where-Object {
 if ($missing.Count) { throw ('Missing local resources: ' + ($missing -join ', ')) }
 $flags += '/win32icon:' + (Join-Path $AssetRoot 'miku.ico')
 foreach ($key in $resources.Keys) {
-    $flags += '/resource:' + (Join-Path $AssetRoot $key) + ',' + $resources[$key]
+    $path = Join-Path $AssetRoot $key
+    if ($PlayerOnly -and $key -eq 'focus.bin') {
+        # Preserve cue metadata and transparent character frames. Exclude the
+        # recorded picture-in-picture feed from the standalone distribution.
+        $clean = Join-Path $out 'focus-player.bin'
+        $reader = [IO.BinaryReader]::new([IO.File]::OpenRead($path))
+        try {
+            $writer = [IO.BinaryWriter]::new([IO.File]::Create($clean))
+            try {
+                $count = $reader.ReadInt32()
+                $writer.Write($count)
+                for ($i = 0; $i -lt $count; $i++) {
+                    $writer.Write($reader.ReadBytes(40))
+                    $face = $reader.ReadInt32()
+                    if ($face -lt 0 -or $face -gt ($reader.BaseStream.Length - $reader.BaseStream.Position)) {
+                        throw "Invalid face at cue $i"
+                    }
+                    $writer.Write($face)
+                    if ($face) { $writer.Write($reader.ReadBytes($face)) }
+                    $panel = $reader.ReadInt32()
+                    if ($panel -lt 0 -or $panel -gt ($reader.BaseStream.Length - $reader.BaseStream.Position)) {
+                        throw "Invalid panel at cue $i"
+                    }
+                    $reader.BaseStream.Position += $panel
+                    $writer.Write([int]0)
+                }
+                if ($reader.BaseStream.Position -ne $reader.BaseStream.Length) { throw 'Invalid focus.bin length.' }
+            } finally { $writer.Dispose() }
+        } finally { $reader.Dispose() }
+        $path = $clean
+    }
+    $flags += '/resource:' + $path + ',' + $resources[$key]
 }
-$app = Join-Path $out 'MIKU-Stage-4.9.20.exe'
+$app = Join-Path $out $filename
 & $compiler @flags /target:winexe /main:Pet "/out:$app" @files
 if ($LASTEXITCODE) { throw 'Application compilation failed.' }
 Write-Host "Built $app"

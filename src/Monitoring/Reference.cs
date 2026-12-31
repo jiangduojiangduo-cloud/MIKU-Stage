@@ -6,6 +6,7 @@ using System.Reflection;
 partial class MonitoringStage {
  // Only isolated moving elements are stored. User controls, desktop and cameras are live.
  public bool ShowPanel=true;
+ public bool HasRecordedPanel {get{return Array.Exists(frames, f=>f.screen!=null);}}
  class CueFrame {
   public int pose; public float x,y,height,rms; public RectangleF panel;
   public byte[] face,screen;

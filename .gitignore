@@ -1,0 +1,11 @@
+/assets/
+/out/
+*.exe
+*.bin
+*.pcm
+*.fp
+*.wav
+*.mp3
+*.mp4
+*.log
+*.pdb

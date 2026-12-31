@@ -11,28 +11,32 @@
 ![Version](https://img.shields.io/badge/STAGE-4.9.20-39C5BB?style=flat-square&labelColor=203143)
 ![Windows](https://img.shields.io/badge/WINDOWS-x64-86C6FF?style=flat-square&labelColor=203143)
 ![C Sharp](https://img.shields.io/badge/C%23-WinForms-C6ADFF?style=flat-square&labelColor=203143)
-![Source only](https://img.shields.io/badge/SOURCE-ONLY-FFA3C4?style=flat-square&labelColor=203143)
+[![License](https://img.shields.io/badge/LICENSE-MIT-FFA3C4?style=flat-square&labelColor=203143)](LICENSE)
+
+### [↓ 下载 Windows x64 单文件版](https://github.com/jiangduojiangduo-cloud/MIKU-Stage/releases/download/v4.9.20/MIKU-Stage-4.9.20-win-x64.exe)
+
+[发布说明和文件校验](https://github.com/jiangduojiangduo-cloud/MIKU-Stage/releases/tag/v4.9.20)　 ·　 [MIT 许可证](#许可证)
 
 [安装与启动](#安装与启动)　 ·　 [演出曲目](#演出曲目)　 ·　 [桌面互动](#桌面互动)　 ·　 [源码自检](#源码自检)　 ·　 [开发导航](#开发导航)
 
 </div>
 
-> [!IMPORTANT]
-> **这是非官方同人项目的源码仓库。** 你可以直接编译并测试识别逻辑和演出时间轴。完整桌宠需要单独准备兼容的角色、舞台和音频资源。仓库不分发安装包、原曲、歌词或录屏。
+> [!TIP]
+> **想直接使用桌宠？** 下载上方 EXE 即可。角色、舞台和换装动画已经打包。手动预览为静音，想听歌时请打开自己的音乐播放器。公开版不内置原曲、录制音效、歌词或《视监》的录屏小窗。
 
 ## 安装与启动
 
 | 你手里的文件 | 下一步 |
 |:--|:--|
-| `MIKU-Stage-4.9.20.exe` | [直接运行桌宠](#直接运行桌宠)，无需安装开发工具。 |
+| [`MIKU-Stage-4.9.20-win-x64.exe`](https://github.com/jiangduojiangduo-cloud/MIKU-Stage/releases/download/v4.9.20/MIKU-Stage-4.9.20-win-x64.exe) | [直接运行桌宠](#直接运行桌宠)，无需安装开发工具。 |
 | GitHub 源码 ZIP 或克隆的仓库 | [运行源码自检](#源码自检)。仅凭公开文件无法生成完整桌宠。 |
-| 源码和 17 个兼容资源文件 | [从源码构建桌宠](#从源码构建桌宠)。 |
+| 源码和兼容资源 | [从源码构建桌宠](#从源码构建桌宠)。 |
 
 ### 直接运行桌宠
 
-适用于 **Windows 10 / 11 x64**。完整版是单文件程序，需要系统具备 .NET Framework 4.x 运行环境。
+适用于 **Windows 10 / 11 x64**。单文件程序需要系统具备 .NET Framework 4.x 运行环境。
 
-1. **放好程序**　如果拿到的是包含 EXE 的压缩包，先解压。把 `MIKU-Stage-4.9.20.exe` 放到固定文件夹，例如 `文档\MIKU-Stage`。
+1. **下载程序**　将 `MIKU-Stage-4.9.20-win-x64.exe` 保存到固定文件夹，例如 `文档\MIKU-Stage`。如需校验，在下载目录运行 `Get-FileHash .\MIKU-Stage-4.9.20-win-x64.exe -Algorithm SHA256`，与发布页的 SHA-256 比对。
 2. **启动**　双击 EXE。桌面出现初音，任务栏通知区域出现 MIKU 图标，即可使用。想从桌面启动，可以为 EXE 创建快捷方式。
 3. **验证换装**　右键初音或托盘图标，选择 **音乐变装 · Miku / 恭喜发财 → Miku · 亮青色歌姬**。看到换装后，选择 **恢复原造型**。这一步无需打开播放器。
 4. **开启联动**　确认 **自动识别歌曲 · 演出与变装** 和变装子菜单里的 **跟随音乐自动变装** 已勾选，再用网易云音乐播放 Anamanaguchi 的《Miku》。[查看联动说明](#网易云音乐联动)
@@ -112,7 +116,7 @@ PASS  Duet timeline: 102 cues / 15 chapters
 
 ## 从源码构建桌宠
 
-先按[源码自检](#源码自检)准备开发环境。在源码文件夹旁新建 `MIKU-Assets` 文件夹，将有权使用的 17 个兼容资源直接放在里面。文件名、格式和内部索引都要与读取器匹配。普通音视频文件改名后无法直接使用。
+先按[源码自检](#源码自检)准备开发环境。在源码文件夹旁新建 `MIKU-Assets` 文件夹，将有权使用的兼容资源直接放在里面。播放器联动版需要表中除声音以外的 14 个文件。本地声音版需要全部 17 个文件。资源包未随源码发布，文件格式和内部索引都要与读取器匹配。
 
 | 类型 | 文件 |
 |:--|:--|
@@ -121,12 +125,14 @@ PASS  Duet timeline: 102 cues / 15 chapters
 | 声音 | `song.pcm` · `mon_true.pcm` · `sfx_v49.bin` |
 | 音频指纹 | `track.fp` · `mon_true.fp` · `teal.fp` · `ice.fp` · `duet.fp` · `rain.fp` |
 
-在 `build.ps1` 所在目录执行第一行，等构建和测试成功后，再执行第二行启动桌宠。
+在 `build.ps1` 所在目录执行第一行，等构建和测试成功后，再执行第二行启动播放器联动版。
 
 ```powershell
-.\build.ps1 -AssetRoot '..\MIKU-Assets' -Test
-.\out\MIKU-Stage-4.9.20.exe
+.\build.ps1 -AssetRoot '..\MIKU-Assets' -PlayerOnly -Test
+.\out\MIKU-Stage-4.9.20-win-x64.exe
 ```
+
+如已备齐本地声音资源，省略 `-PlayerOnly` 可构建 `out\MIKU-Stage-4.9.20.exe`。
 
 | 遇到的情况 | 处理方法 |
 |:--|:--|
@@ -150,6 +156,12 @@ PASS  Duet timeline: 102 cues / 15 chapters
 ### 本地数据与桌面权限
 
 自动识别在本机处理系统播放输出、媒体会话和播放器窗口标题。它使用 WASAPI 回环采集，不使用麦克风。《视监》的隧道转场会临时截取舞台区域画面，在内存中绘制后释放。桌面图标编舞默认关闭，启用后会临时移动真实图标，可通过菜单恢复。
+
+## 许可证
+
+本项目的代码和文档采用 [MIT License](LICENSE)。发行版内也可通过右键菜单 **关于 MIKU Stage · MIT 许可** 查看许可全文。
+
+本项目为非官方同人作品。MIT 许可不涵盖第三方角色、商标、美术、音乐或其他第三方素材。
 
 ---
 

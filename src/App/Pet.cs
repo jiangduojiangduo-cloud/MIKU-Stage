@@ -92,7 +92,7 @@ partial class Pet : Form {
  public Pet(bool test) {
   FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = !test; Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); TopMost = true; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None;
   KeyPreview = true;
-  Text = "MIKU · 舞台 4.9.20 · 网易云联动 / 桌面图标推子与方块 / 无框指令与摸头语音"; Cursor = Cursors.Hand; DoubleBuffered = false;
+  Text = "MIKU · 舞台 4.9.20 · 网易云联动 / 桌面图标推子与方块 / 无框指令与摸头互动"; Cursor = Cursors.Hand; DoubleBuffered = false;
 
   // Hidden IME TextBox for borderless on-desktop Chinese/Japanese typing!
   imeBox = new TextBox { Location = new Point(-2000, -2000), Size = new Size(1, 1), Multiline = false, TabStop = false };
@@ -124,7 +124,9 @@ partial class Pet : Form {
   repeat.Click += delegate { loop = !loop; repeat.Checked = loop; rest = 0; }; menu.Items.Add(repeat);
   pause.Click += delegate { if(clip==Duet){if(active)return;paused=!paused;if(!paused)start=now-duetMs;pause.Text=paused?"继续":"暂停";return;} if (sample != null) sample.Pause(!paused); if (paused) { start = now - (long)(Math.Max(0, last) * 1000.0 / 30); paused = false; } else paused = true; pause.Text = paused ? "继续" : "暂停"; }; menu.Items.Add(pause);
   pin.Click += delegate { TopMost = !TopMost; pin.Checked = TopMost; }; menu.Items.Add(pin);
-  menu.Items.Add(new ToolStripSeparator()); menu.Items.Add("退出 MIKU", null, delegate { Close(); });
+  menu.Items.Add(new ToolStripSeparator());
+  menu.Items.Add("关于 MIKU Stage · MIT 许可", null, AboutStage);
+  menu.Items.Add("退出 MIKU", null, delegate { Close(); });
   menu.Opening += delegate { for (int i = 0; i < 6; i++) actionItems[i].Checked = i == clip; };
   ContextMenuStrip = menu;
   FormClosing += delegate { CleanupAll(); };
@@ -139,7 +141,7 @@ partial class Pet : Form {
    Render();
   };
   if (!test) Shown += delegate {
-   tray = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Text = "MIKU 4.9.20 · 网易云联动 / 图标推子与方块 / 摸头语音互动", ContextMenuStrip = menu, Visible = true };
+   tray = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Text = "MIKU 4.9.20 · 网易云联动 / 图标推子与方块 / 摸头互动", ContextMenuStrip = menu, Visible = true };
    tray.DoubleClick += delegate { if (IsShowClip(clip) || IsOverlayMode(clip)) EndShow(true); else WithMonitoringMusic(0); };
    Play(0); clock.Start(); song.Start();
   };
@@ -960,10 +962,7 @@ partial class Pet : Form {
      var lean=p.monStage.GetSprite(22);
      if(lean.GetPixel(260,278).R>185)throw new Exception("Unexpected pointer on pose 22");
      // 1. Verify ALL embedded resources & counts
-     using (Stream music = Assembly.GetExecutingAssembly().GetManifestResourceStream("pcm")) if (music == null || music.Length != 23594668) throw new Exception("brainrot_audio");
-     using (Stream monMusic = Assembly.GetExecutingAssembly().GetManifestResourceStream("mon_pcm")) if (monMusic == null || monMusic.Length != 33958348) throw new Exception("mon_studio_audio");
      if (p.monStage.SpriteCount < 45) throw new Exception("mon_sprites:" + p.monStage.SpriteCount);
-     if (p.soundFx.Count < 8) throw new Exception("sfx_count:" + p.soundFx.Count);
      string hostMode = WallpaperStageWindow.ProbeDesktopHost();
      Console.WriteLine("Desktop host probe: " + hostMode);
 
@@ -1073,6 +1072,8 @@ partial class Pet : Form {
      if (!Song.IsSong("ブレインロット") || !Song.IsSong("Brain Rot") || !Song.IsSong("脑蚀") || Song.IsSong("Monitoring")) throw new Exception("titles_brainrot");
      if (!Song.IsMonitoring("DECO*27 - モニタリング feat. 初音ミク") || !Song.IsMonitoring("Monitoring") || !Song.IsMonitoring("视监") || Song.IsMonitoring("脑蚀")) throw new Exception("titles_monitoring");
      p.TestModules();p.TestDress();p.TestDuo();p.TestScore();p.TestListening();p.TestNetEase();
+     // Exiting Monitoring arms the next click for a post-performance reaction.
+     p.CheckEdition();
      Console.WriteLine("ALL 4.9.20 SELF-TESTS PASSED!");
      return 0;
     }
