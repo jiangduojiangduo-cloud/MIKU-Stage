@@ -11,7 +11,7 @@
 ![Version](https://img.shields.io/badge/STAGE-4.9.20-39C5BB?style=flat-square&labelColor=203143)
 ![Windows](https://img.shields.io/badge/WINDOWS-x64-86C6FF?style=flat-square&labelColor=203143)
 ![C Sharp](https://img.shields.io/badge/C%23-WinForms-C6ADFF?style=flat-square&labelColor=203143)
-[![License](https://img.shields.io/badge/LICENSE-MIT-FFA3C4?style=flat-square&labelColor=203143)](LICENSE)
+[![MIT License](https://img.shields.io/github/license/jiangduojiangduo-cloud/MIKU-Stage?style=flat-square&label=LICENSE&labelColor=203143&color=FFA3C4)](LICENSE)
 
 ### [↓ 下载 Windows x64 单文件版](https://github.com/jiangduojiangduo-cloud/MIKU-Stage/releases/download/v4.9.20/MIKU-Stage-4.9.20-win-x64.exe)
 
